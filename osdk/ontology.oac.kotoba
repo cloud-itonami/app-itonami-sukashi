@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-sukashi
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.sukashiadsupplychain.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-sukashi")
+  (:iri-base "https://itonami.cloud/ns/sukashi-ad-supply-chain#")
+
+  (class :sukashi-ad-supply-chain/AdCreative
+    (:extends [:kotoba/Resource])
+    (:implements [:sukashi-ad-supply-chain/DomainGovernedArtifact])
+    (:primary-key :sukashi-ad-supply-chain/entityId)
+    (:required [:sukashi-ad-supply-chain/entityId :sukashi-ad-supply-chain/creativeName :sukashi-ad-supply-chain/campaignId :sukashi-ad-supply-chain/format :sukashi-ad-supply-chain/ingestedAt])
+    (:invariant "Every AdCreative must be bound to at least one DeliveryNode via routesThroughNode before it can be classified as served.")
+    (:meaning "ObservedArtifact"))
+
+  (class :sukashi-ad-supply-chain/SellerAccount
+    (:extends [:kotoba/Resource])
+    (:implements [:sukashi-ad-supply-chain/DomainGovernedArtifact])
+    (:primary-key :sukashi-ad-supply-chain/entityId)
+    (:required [:sukashi-ad-supply-chain/entityId :sukashi-ad-supply-chain/sellerId :sukashi-ad-supply-chain/exchangeDomain :sukashi-ad-supply-chain/isConfident :sukashi-ad-supply-chain/isDirect :sukashi-ad-supply-chain/registeredAt])
+    (:invariant "A SellerAccount must have a unique sellerId within its exchangeDomain; duplicate sellerId across domains triggers a fraud signal.")
+    (:meaning "DeclaredIdentity"))
+
+  (class :sukashi-ad-supply-chain/AuthorizedSeller
+    (:extends [:kotoba/Resource])
+    (:implements [:sukashi-ad-supply-chain/DomainGovernedArtifact])
+    (:primary-key :sukashi-ad-supply-chain/entityId)
+    (:required [:sukashi-ad-supply-chain/entityId :sukashi-ad-supply-chain/sellerDomain :sukashi-ad-supply-chain/sellerAccountId :sukashi-ad-supply-chain/sellerType :sukashi-ad-supply-chain/isAuthorized :sukashi-ad-supply-chain/ingestedAt])
+    (:invariant "An AuthorizedSeller is only isAuthorized=true when its sellerAccountId is confirmed in a matching SellerAccount via validatesSeller.")
+    (:meaning "TrustBoundary"))
+
+  (class :sukashi-ad-supply-chain/FraudSignal
+    (:extends [:kotoba/Resource])
+    (:implements [:sukashi-ad-supply-chain/DomainGovernedArtifact])
+    (:primary-key :sukashi-ad-supply-chain/entityId)
+    (:required [:sukashi-ad-supply-chain/entityId :sukashi-ad-supply-chain/signalType :sukashi-ad-supply-chain/severity :sukashi-ad-supply-chain/confidence :sukashi-ad-supply-chain/detectedAt :sukashi-ad-supply-chain/isResolved])
+    (:invariant "A FraudSignal with severity >= 4 and confidence >= 0.8 must be escalated to publish-intel-report within 24 hours of detection.")
+    (:meaning "AnomalyRecord"))
+
+  (class :sukashi-ad-supply-chain/DeliveryNode
+    (:extends [:kotoba/Resource])
+    (:implements [:sukashi-ad-supply-chain/DomainGovernedArtifact])
+    (:primary-key :sukashi-ad-supply-chain/entityId)
+    (:required [:sukashi-ad-supply-chain/entityId :sukashi-ad-supply-chain/ipAddress :sukashi-ad-supply-chain/asnNumber :sukashi-ad-supply-chain/dnsRecord :sukashi-ad-supply-chain/geoRegion :sukashi-ad-supply-chain/observedAt])
+    (:invariant "An AuthEdge must have lastVerifiedAt within 30 days or it is considered stale and excluded from active fraud analysis.")
+    (:meaning "VerificationAnchor"))
+
+  (class :sukashi-ad-supply-chain/AuthEdge
+    (:extends [:kotoba/Resource])
+    (:implements [:sukashi-ad-supply-chain/DomainGovernedArtifact])
+    (:primary-key :sukashi-ad-supply-chain/entityId)
+    (:required [:sukashi-ad-supply-chain/entityId :sukashi-ad-supply-chain/publisherDomain :sukashi-ad-supply-chain/authType :sukashi-ad-supply-chain/isActive :sukashi-ad-supply-chain/lastVerifiedAt])
+    (:invariant "A DeliveryNode must have a valid ipAddress and asnNumber; nodes missing either field are quarantined and not linked to AdCreative.")
+    (:meaning "InfrastructureWitness"))
+
+  (relation :sukashi-ad-supply-chain/servesCreative
+    (:from :sukashi-ad-supply-chain/DeliveryNode)
+    (:to :sukashi-ad-supply-chain/AdCreative)
+    (:foreign-key :sukashi-ad-supply-chain/entityId))
+
+  (relation :sukashi-ad-supply-chain/declaresSeller
+    (:from :sukashi-ad-supply-chain/AuthEdge)
+    (:to :sukashi-ad-supply-chain/AuthorizedSeller)
+    (:foreign-key :sukashi-ad-supply-chain/entityId))
+
+  (relation :sukashi-ad-supply-chain/validatesSeller
+    (:from :sukashi-ad-supply-chain/AuthorizedSeller)
+    (:to :sukashi-ad-supply-chain/SellerAccount)
+    (:foreign-key :sukashi-ad-supply-chain/entityId))
+
+  (relation :sukashi-ad-supply-chain/flagsFraudSignal
+    (:from :sukashi-ad-supply-chain/SellerAccount)
+    (:to :sukashi-ad-supply-chain/FraudSignal)
+    (:foreign-key :sukashi-ad-supply-chain/entityId))
+
+  (relation :sukashi-ad-supply-chain/routesThroughNode
+    (:from :sukashi-ad-supply-chain/AdCreative)
+    (:to :sukashi-ad-supply-chain/DeliveryNode)
+    (:foreign-key :sukashi-ad-supply-chain/entityId))
+
+  (action :sukashi-ad-supply-chain/ingest-auth-edge
+    (:target :sukashi-ad-supply-chain/AuthEdge)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new publisher domain auth edge from a crawled ads.txt or sellers.json file."))
+
+  (action :sukashi-ad-supply-chain/flag-fraud-signal
+    (:target :sukashi-ad-supply-chain/FraudSignal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a detected supply-chain inconsistency as a fraud signal with severity and confidence."))
+
+  (action :sukashi-ad-supply-chain/resolve-fraud-signal
+    (:target :sukashi-ad-supply-chain/FraudSignal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a fraud signal as resolved after investigation or automated re-verification."))
+
+  (action :sukashi-ad-supply-chain/register-delivery-node
+    (:target :sukashi-ad-supply-chain/DeliveryNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new delivery infrastructure node observed during crawl or fraud bridge analysis."))
+
+  (action :sukashi-ad-supply-chain/publish-intel-report
+    (:target :sukashi-ad-supply-chain/FraudSignal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Compile and publish an intelligence report summarizing active fraud signals and supply-chain gaps."))
+
+)
