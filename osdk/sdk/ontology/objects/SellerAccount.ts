@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AuthorizedSeller } from './AuthorizedSeller.js';
 import type { FraudSignal } from './FraudSignal.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +20,35 @@ import type {
 
 export namespace SellerAccount {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'exchangeDomain'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isConfident'
-    | 'isDirect'
-    | 'registeredAt'
-    | 'sellerId'
+    | 'isConfidential'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
+    | 'sellerName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly fraudSignals: FraudSignal.ObjectSet;
-    readonly validatingEntry: $SingleLinkAccessor<AuthorizedSeller>;
+    readonly authorizedDeclarations: AuthorizedSeller.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly originatingSignal: $SingleLinkAccessor<FraudSignal>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +88,33 @@ export namespace SellerAccount {
     /**
      *   property status: active
      *
-     *   display name: 'IsConfident'
+     *   display name: 'IsConfidential'
      */
-    readonly isConfident: $PropType['boolean'] | undefined;
+    readonly isConfidential: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsDirect'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isDirect: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'RegistrationTimestamp'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SellerId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sellerId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SellerName'
+     */
+    readonly sellerName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +157,7 @@ export interface SellerAccount extends $ObjectTypeDefinition {
     strictProps: SellerAccount.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SellerAccount';
-    description: 'A seller account declared in sellers.json by an exchange, used to validate authorized inventory paths.';
+    description: 'A registered seller account declared in sellers.json by an ad exchange, representing an entity authorized to sell ad inventory on behalf of publishers.';
     displayName: 'Seller Account';
     icon: {
       type: 'blueprint';
@@ -148,19 +166,27 @@ export interface SellerAccount extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      fraudSignals: $ObjectMetadata.Link<FraudSignal, true>;
-      validatingEntry: $ObjectMetadata.Link<AuthorizedSeller, false>;
+      authorizedDeclarations: $ObjectMetadata.Link<AuthorizedSeller, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      originatingSignal: $ObjectMetadata.Link<FraudSignal, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +226,33 @@ export interface SellerAccount extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsConfident'
+       *   display name: 'IsConfidential'
        */
-      isConfident: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isConfidential: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsDirect'
+       *   display name: 'OntologyVerificationState'
        */
-      isDirect: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'RegistrationTimestamp'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SellerId'
+       *   display name: 'RepositoryAnchorId'
        */
-      sellerId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SellerName'
+       */
+      sellerName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -17,30 +17,33 @@ import type {
 
 export namespace FraudSignal {
   export type PropertyKeys =
-    | 'confidence'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'detectedAt'
+    | 'detectionTimestamp'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isResolved'
-    | 'severity'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resolutionTimestamp'
+    | 'severityScore'
     | 'signalType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly flaggedAccount: $SingleLinkAccessor<SellerAccount>;
+    readonly targetedSellers: SellerAccount.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Confidence'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly confidence: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +53,9 @@ export namespace FraudSignal {
     /**
      *   property status: active
      *
-     *   display name: 'DetectedAt'
+     *   display name: 'DetectionTimestamp'
      */
-    readonly detectedAt: $PropType['timestamp'] | undefined;
+    readonly detectionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +89,27 @@ export namespace FraudSignal {
     /**
      *   property status: active
      *
-     *   display name: 'Severity'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly severity: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResolutionTimestamp'
+     */
+    readonly resolutionTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SeverityScore'
+     */
+    readonly severityScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface FraudSignal extends $ObjectTypeDefinition {
     strictProps: FraudSignal.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FraudSignal';
-    description: 'A detected fraud or spoofing signal arising from supply-chain inconsistencies or delivery anomalies.';
+    description: 'A detected anomaly or fraud indicator in the ad-tech supply chain, such as a seller claimed by two domains, missing sellers.json confirmation, or spoofed inventory patterns.';
     displayName: 'Fraud Signal';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface FraudSignal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      flaggedAccount: $ObjectMetadata.Link<SellerAccount, false>;
+      targetedSellers: $ObjectMetadata.Link<SellerAccount, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,9 @@ export interface FraudSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Confidence'
+       *   display name: 'CanonicalTargetId'
        */
-      confidence: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,9 +194,9 @@ export interface FraudSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DetectedAt'
+       *   display name: 'DetectionTimestamp'
        */
-      detectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      detectionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +230,27 @@ export interface FraudSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Severity'
+       *   display name: 'OntologyVerificationState'
        */
-      severity: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResolutionTimestamp'
+       */
+      resolutionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SeverityScore'
+       */
+      severityScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

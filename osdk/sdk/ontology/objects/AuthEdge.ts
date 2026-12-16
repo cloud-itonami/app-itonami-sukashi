@@ -17,35 +17,45 @@ import type {
 
 export namespace AuthEdge {
   export type PropertyKeys =
-    | 'authType'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'edgeStrength'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastVerifiedAt'
-    | 'publisherDomain'
+    | 'ingestionTimestamp'
+    | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceDomain'
+    | 'targetDomain'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly authorizedSellers: AuthorizedSeller.ObjectSet;
+    readonly connectedDeclarations: AuthorizedSeller.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AuthType'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly authType: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EdgeStrength'
+     */
+    readonly edgeStrength: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +83,39 @@ export namespace AuthEdge {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IngestionTimestamp'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ingestionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastVerifiedAt'
+     *   display name: 'IsVerified'
      */
-    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublisherDomain'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly publisherDomain: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceDomain'
+     */
+    readonly sourceDomain: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetDomain'
+     */
+    readonly targetDomain: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,8 +158,8 @@ export interface AuthEdge extends $ObjectTypeDefinition {
     strictProps: AuthEdge.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AuthEdge';
-    description: 'An authentication edge binding a publisher domain to its declared sellers, forming the trust boundary of the supply chain.';
-    displayName: 'Auth Edge';
+    description: 'An edge in the authentication graph connecting a publisher domain to an exchange domain, representing the trust boundary between supply and demand sides.';
+    displayName: 'Authentication Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +167,13 @@ export interface AuthEdge extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authorizedSellers: $ObjectMetadata.Link<AuthorizedSeller, true>;
+      connectedDeclarations: $ObjectMetadata.Link<AuthorizedSeller, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +182,21 @@ export interface AuthEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AuthType'
+       *   display name: 'CanonicalTargetId'
        */
-      authType: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EdgeStrength'
+       */
+      edgeStrength: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +224,39 @@ export interface AuthEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IngestionTimestamp'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ingestionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastVerifiedAt'
+       *   display name: 'IsVerified'
        */
-      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublisherDomain'
+       *   display name: 'OntologyVerificationState'
        */
-      publisherDomain: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceDomain'
+       */
+      sourceDomain: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetDomain'
+       */
+      targetDomain: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

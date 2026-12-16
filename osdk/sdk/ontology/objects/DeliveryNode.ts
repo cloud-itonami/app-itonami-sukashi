@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { AuthorizedSeller } from './AuthorizedSeller.js';
 import type { AdCreative } from './AdCreative.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,43 +18,45 @@ import type {
 
 export namespace DeliveryNode {
   export type PropertyKeys =
-    | 'asnNumber'
+    | 'addressValue'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dnsRecord'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'firstSeenTimestamp'
     | 'geoRegion'
     | 'governanceStatus'
-    | 'ipAddress'
-    | 'observedAt'
+    | 'nodeType'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly routedCreative: $SingleLinkAccessor<AdCreative>;
-    readonly servedCreatives: AdCreative.ObjectSet;
+    readonly routingSeller: $SingleLinkAccessor<AuthorizedSeller>;
+    readonly servedCreative: $SingleLinkAccessor<AdCreative>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AsnNumber'
+     *   display name: 'AddressValue'
      */
-    readonly asnNumber: $PropType['integer'] | undefined;
+    readonly addressValue: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DnsRecord'
-     */
-    readonly dnsRecord: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,6 +78,12 @@ export namespace DeliveryNode {
     /**
      *   property status: active
      *
+     *   display name: 'FirstSeenTimestamp'
+     */
+    readonly firstSeenTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GeoRegion'
      */
     readonly geoRegion: $PropType['string'] | undefined;
@@ -87,15 +96,21 @@ export namespace DeliveryNode {
     /**
      *   property status: active
      *
-     *   display name: 'IpAddress'
+     *   display name: 'NodeType'
      */
-    readonly ipAddress: $PropType['string'] | undefined;
+    readonly nodeType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly observedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -138,8 +153,8 @@ export interface DeliveryNode extends $ObjectTypeDefinition {
     strictProps: DeliveryNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DeliveryNode';
-    description: 'A delivery infrastructure node (IP, DNS, WHOIS, ASN) observed in the ad-tech serving path.';
-    displayName: 'Delivery Node';
+    description: 'A network delivery node (IP, DNS, WHOIS, or ASN) observed in the ad-tech supply chain, used to trace ad serving paths and detect infrastructure anomalies.';
+    displayName: 'Delivery Infrastructure Node';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -147,14 +162,14 @@ export interface DeliveryNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      routedCreative: $ObjectMetadata.Link<AdCreative, false>;
-      servedCreatives: $ObjectMetadata.Link<AdCreative, true>;
+      routingSeller: $ObjectMetadata.Link<AuthorizedSeller, false>;
+      servedCreative: $ObjectMetadata.Link<AdCreative, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -163,21 +178,21 @@ export interface DeliveryNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AsnNumber'
+       *   display name: 'AddressValue'
        */
-      asnNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      addressValue: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DnsRecord'
-       */
-      dnsRecord: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,6 +214,12 @@ export interface DeliveryNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FirstSeenTimestamp'
+       */
+      firstSeenTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GeoRegion'
        */
       geoRegion: $PropertyDef<'string', 'nullable', 'single'>;
@@ -211,15 +232,21 @@ export interface DeliveryNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IpAddress'
+       *   display name: 'NodeType'
        */
-      ipAddress: $PropertyDef<'string', 'nullable', 'single'>;
+      nodeType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      observedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

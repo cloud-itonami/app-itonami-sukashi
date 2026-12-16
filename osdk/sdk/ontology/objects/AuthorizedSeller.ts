@@ -1,8 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AuthEdge } from './AuthEdge.js';
 import type { SellerAccount } from './SellerAccount.js';
+import type { DeliveryNode } from './DeliveryNode.js';
+import type { AuthEdge } from './AuthEdge.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +19,59 @@ import type {
 
 export namespace AuthorizedSeller {
   export type PropertyKeys =
+    | 'authorizationType'
+    | 'authorizedSellerId'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'declarationTimestamp'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'ingestedAt'
-    | 'isAuthorized'
-    | 'sellerAccountId'
-    | 'sellerDomain'
-    | 'sellerType'
+    | 'isTrusted'
+    | 'ontologyVerificationState'
+    | 'publisherDomain'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly confirmedSellerAccounts: SellerAccount.ObjectSet;
-    readonly declaringEdge: $SingleLinkAccessor<AuthEdge>;
+    readonly authorizingSeller: $SingleLinkAccessor<SellerAccount>;
+    readonly deliveryNodes: DeliveryNode.ObjectSet;
+    readonly originatingEdge: $SingleLinkAccessor<AuthEdge>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'AuthorizationType'
+     */
+    readonly authorizationType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'AuthorizedSellerId'
+     */
+    readonly authorizedSellerId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeclarationTimestamp'
+     */
+    readonly declarationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +99,27 @@ export namespace AuthorizedSeller {
     /**
      *   property status: active
      *
-     *   display name: 'IngestedAt'
+     *   display name: 'IsTrusted'
      */
-    readonly ingestedAt: $PropType['timestamp'] | undefined;
+    readonly isTrusted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsAuthorized'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isAuthorized: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SellerAccountId'
+     *   display name: 'PublisherDomain'
      */
-    readonly sellerAccountId: $PropType['string'] | undefined;
+    readonly publisherDomain: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SellerDomain'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sellerDomain: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SellerType'
-     */
-    readonly sellerType: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +162,8 @@ export interface AuthorizedSeller extends $ObjectTypeDefinition {
     strictProps: AuthorizedSeller.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AuthorizedSeller';
-    description: "A seller entry from ads.txt or app-ads.txt declaring which sellers may sell a publisher's inventory.";
-    displayName: 'Authorized Seller';
+    description: "A publisher's declaration in ads.txt or app-ads.txt authorizing a specific seller to sell its inventory, forming one side of the two-sided handshake.";
+    displayName: 'Authorized Seller Declaration';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,14 +171,15 @@ export interface AuthorizedSeller extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      confirmedSellerAccounts: $ObjectMetadata.Link<SellerAccount, true>;
-      declaringEdge: $ObjectMetadata.Link<AuthEdge, false>;
+      authorizingSeller: $ObjectMetadata.Link<SellerAccount, false>;
+      deliveryNodes: $ObjectMetadata.Link<DeliveryNode, true>;
+      originatingEdge: $ObjectMetadata.Link<AuthEdge, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +188,33 @@ export interface AuthorizedSeller extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'AuthorizationType'
+       */
+      authorizationType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'AuthorizedSellerId'
+       */
+      authorizedSellerId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeclarationTimestamp'
+       */
+      declarationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +242,27 @@ export interface AuthorizedSeller extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IngestedAt'
+       *   display name: 'IsTrusted'
        */
-      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isTrusted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsAuthorized'
+       *   display name: 'OntologyVerificationState'
        */
-      isAuthorized: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SellerAccountId'
+       *   display name: 'PublisherDomain'
        */
-      sellerAccountId: $PropertyDef<'string', 'nullable', 'single'>;
+      publisherDomain: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SellerDomain'
+       *   display name: 'RepositoryAnchorId'
        */
-      sellerDomain: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SellerType'
-       */
-      sellerType: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

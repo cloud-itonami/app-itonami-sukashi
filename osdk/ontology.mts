@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,97 +34,117 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-sukashi under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objAdCreative = defineObject({
-  apiName: "AdCreative",
-  displayName: "Ad Creative",
-  pluralDisplayName: "Ad Creatives",
-  description: "A creative asset bound to a campaign, representing the ad unit served to end users.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    creativeName: str(),
-    campaignId: str(),
-    format: str(),
-    ingestedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objSellerAccount = defineObject({
   apiName: "SellerAccount",
   displayName: "Seller Account",
   pluralDisplayName: "Seller Accounts",
-  description: "A seller account declared in sellers.json by an exchange, used to validate authorized inventory paths.",
+  description: "A registered seller account declared in sellers.json by an ad exchange, representing an entity authorized to sell ad inventory on behalf of publishers.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sellerId: str(),
+    sellerName: str(),
     exchangeDomain: str(),
-    isConfident: bool(),
-    isDirect: bool(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isConfidential: bool(),
+    registrationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -129,23 +152,52 @@ export const objSellerAccount = defineObject({
 
 export const objAuthorizedSeller = defineObject({
   apiName: "AuthorizedSeller",
-  displayName: "Authorized Seller",
-  pluralDisplayName: "Authorized Sellers",
-  description: "A seller entry from ads.txt or app-ads.txt declaring which sellers may sell a publisher's inventory.",
+  displayName: "Authorized Seller Declaration",
+  pluralDisplayName: "Authorized Seller Declarations",
+  description: "A publisher's declaration in ads.txt or app-ads.txt authorizing a specific seller to sell its inventory, forming one side of the two-sided handshake.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sellerDomain: str(),
-    sellerAccountId: str(),
-    sellerType: str(),
-    isAuthorized: bool(),
-    ingestedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    publisherDomain: str(),
+    authorizedSellerId: str(),
+    authorizationType: str(),
+    isTrusted: bool(),
+    declarationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objDeliveryNode = defineObject({
+  apiName: "DeliveryNode",
+  displayName: "Delivery Infrastructure Node",
+  pluralDisplayName: "Delivery Infrastructure Nodes",
+  description: "A network delivery node (IP, DNS, WHOIS, or ASN) observed in the ad-tech supply chain, used to trace ad serving paths and detect infrastructure anomalies.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    nodeType: str(),
+    addressValue: str(),
+    geoRegion: str(),
+    firstSeenTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -155,45 +207,50 @@ export const objFraudSignal = defineObject({
   apiName: "FraudSignal",
   displayName: "Fraud Signal",
   pluralDisplayName: "Fraud Signals",
-  description: "A detected fraud or spoofing signal arising from supply-chain inconsistencies or delivery anomalies.",
+  description: "A detected anomaly or fraud indicator in the ad-tech supply chain, such as a seller claimed by two domains, missing sellers.json confirmation, or spoofed inventory patterns.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     signalType: str(),
-    severity: int(),
-    confidence: dbl(),
-    detectedAt: ts(),
+    severityScore: dbl(),
     isResolved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    detectionTimestamp: ts(),
+    resolutionTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objDeliveryNode = defineObject({
-  apiName: "DeliveryNode",
-  displayName: "Delivery Node",
-  pluralDisplayName: "Delivery Nodes",
-  description: "A delivery infrastructure node (IP, DNS, WHOIS, ASN) observed in the ad-tech serving path.",
+export const objAdCreative = defineObject({
+  apiName: "AdCreative",
+  displayName: "Ad Creative",
+  pluralDisplayName: "Ad Creatives",
+  description: "A registered ad creative artifact tracked through the supply chain, used to map creative-to-seller-to-publisher relationships and detect creative-level fraud.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    ipAddress: str(),
-    asnNumber: int(),
-    dnsRecord: str(),
-    geoRegion: str(),
-    observedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    creativeFormat: str(),
+    creativeUrl: str(),
+    isApproved: bool(),
+    registrationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -201,123 +258,58 @@ export const objDeliveryNode = defineObject({
 
 export const objAuthEdge = defineObject({
   apiName: "AuthEdge",
-  displayName: "Auth Edge",
-  pluralDisplayName: "Auth Edges",
-  description: "An authentication edge binding a publisher domain to its declared sellers, forming the trust boundary of the supply chain.",
+  displayName: "Authentication Edge",
+  pluralDisplayName: "Authentication Edges",
+  description: "An edge in the authentication graph connecting a publisher domain to an exchange domain, representing the trust boundary between supply and demand sides.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    publisherDomain: str(),
-    authType: str(),
-    isActive: bool(),
-    lastVerifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceDomain: str(),
+    targetDomain: str(),
+    edgeStrength: dbl(),
+    isVerified: bool(),
+    ingestionTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkServesCreative = defineLink({
-  apiName: "servesCreative",
+export const linkSellerAccountAuthorizes = defineLink({
+  apiName: "sellerAccountAuthorizes",
   one: {
-    object: objDeliveryNode,
+    object: objSellerAccount,
     metadata: {
-      apiName: "servedCreatives",
-      displayName: "servedCreatives",
-      pluralDisplayName: "servedCreatives",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAdCreative,
-    metadata: {
-      apiName: "servingNode",
-      displayName: "servingNode",
-      pluralDisplayName: "servingNode",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDeclaresSeller = defineLink({
-  apiName: "declaresSeller",
-  one: {
-    object: objAuthEdge,
-    metadata: {
-      apiName: "authorizedSellers",
-      displayName: "authorizedSellers",
-      pluralDisplayName: "authorizedSellers",
+      apiName: "authorizedDeclarations",
+      displayName: "authorizedDeclarations",
+      pluralDisplayName: "authorizedDeclarations",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAuthorizedSeller,
     metadata: {
-      apiName: "declaringEdge",
-      displayName: "declaringEdge",
-      pluralDisplayName: "declaringEdge",
+      apiName: "authorizingSeller",
+      displayName: "authorizingSeller",
+      pluralDisplayName: "authorizingSeller",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkValidatesSeller = defineLink({
-  apiName: "validatesSeller",
+export const linkAuthorizedSellerRoutesThrough = defineLink({
+  apiName: "authorizedSellerRoutesThrough",
   one: {
     object: objAuthorizedSeller,
-    metadata: {
-      apiName: "confirmedSellerAccounts",
-      displayName: "confirmedSellerAccounts",
-      pluralDisplayName: "confirmedSellerAccounts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objSellerAccount,
-    metadata: {
-      apiName: "validatingEntry",
-      displayName: "validatingEntry",
-      pluralDisplayName: "validatingEntry",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkFlagsFraudSignal = defineLink({
-  apiName: "flagsFraudSignal",
-  one: {
-    object: objSellerAccount,
-    metadata: {
-      apiName: "fraudSignals",
-      displayName: "fraudSignals",
-      pluralDisplayName: "fraudSignals",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objFraudSignal,
-    metadata: {
-      apiName: "flaggedAccount",
-      displayName: "flaggedAccount",
-      pluralDisplayName: "flaggedAccount",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRoutesThroughNode = defineLink({
-  apiName: "routesThroughNode",
-  one: {
-    object: objAdCreative,
     metadata: {
       apiName: "deliveryNodes",
       displayName: "deliveryNodes",
@@ -328,26 +320,160 @@ export const linkRoutesThroughNode = defineLink({
   toMany: {
     object: objDeliveryNode,
     metadata: {
-      apiName: "routedCreative",
-      displayName: "routedCreative",
-      pluralDisplayName: "routedCreative",
+      apiName: "routingSeller",
+      displayName: "routingSeller",
+      pluralDisplayName: "routingSeller",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionIngestAuthEdge = defineCreateObjectAction({
-  objectType: objAuthEdge,
-  apiName: "ingest-auth-edge",
-  displayName: "Ingest Auth Edge",
-  description: "Register a new publisher domain auth edge from a crawled ads.txt or sellers.json file.",
+export const linkFraudSignalTargets = defineLink({
+  apiName: "fraudSignalTargets",
+  one: {
+    object: objFraudSignal,
+    metadata: {
+      apiName: "targetedSellers",
+      displayName: "targetedSellers",
+      pluralDisplayName: "targetedSellers",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSellerAccount,
+    metadata: {
+      apiName: "originatingSignal",
+      displayName: "originatingSignal",
+      pluralDisplayName: "originatingSignal",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkAdCreativeServedBy = defineLink({
+  apiName: "adCreativeServedBy",
+  one: {
+    object: objAdCreative,
+    metadata: {
+      apiName: "servingNodes",
+      displayName: "servingNodes",
+      pluralDisplayName: "servingNodes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDeliveryNode,
+    metadata: {
+      apiName: "servedCreative",
+      displayName: "servedCreative",
+      pluralDisplayName: "servedCreative",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkAuthEdgeConnects = defineLink({
+  apiName: "authEdgeConnects",
+  one: {
+    object: objAuthEdge,
+    metadata: {
+      apiName: "connectedDeclarations",
+      displayName: "connectedDeclarations",
+      pluralDisplayName: "connectedDeclarations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAuthorizedSeller,
+    metadata: {
+      apiName: "originatingEdge",
+      displayName: "originatingEdge",
+      pluralDisplayName: "originatingEdge",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "sukashiAdSupplyChainToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "sukashiAdSupplyChainGovernedRecords",
+      displayName: "sukashiAdSupplyChainGovernedRecords",
+      pluralDisplayName: "sukashiAdSupplyChainGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSellerAccount,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "sukashiAdSupplyChainToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "sukashiAdSupplyChainDomainItems",
+      displayName: "sukashiAdSupplyChainDomainItems",
+      pluralDisplayName: "sukashiAdSupplyChainDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSellerAccount,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterSellerAccount = defineCreateObjectAction({
+  objectType: objSellerAccount,
+  apiName: "register-seller-account",
+  displayName: "Register Seller Account",
+  description: "Ingest a new seller account from a sellers.json file, validating the exchange domain and computing the validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    publisherDomain: reqStr(),
-    authType: reqStr(),
-    isActive: reqBool(),
+    sellerName: reqStr(),
+    exchangeDomain: reqStr(),
+    isConfidential: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionIngestAuthEdge = defineCreateObjectAction({
+  objectType: objAuthEdge,
+  apiName: "ingest-auth-edge",
+  displayName: "Ingest Authentication Edge",
+  description: "Record a new authentication edge between a publisher domain and an exchange domain, computing edge strength from handshake completeness.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    sourceDomain: reqStr(),
+    targetDomain: reqStr(),
+    edgeStrength: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -360,13 +486,13 @@ export const actionFlagFraudSignal = defineCreateObjectAction({
   objectType: objFraudSignal,
   apiName: "flag-fraud-signal",
   displayName: "Flag Fraud Signal",
-  description: "Record a detected supply-chain inconsistency as a fraud signal with severity and confidence.",
+  description: "Create a new fraud signal when a supply-chain anomaly is detected, such as duplicate seller IDs or unconfirmed sellers.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     signalType: reqStr(),
-    severity: reqInt(),
-    confidence: reqDbl(),
+    severityScore: reqDbl(),
+    isResolved: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -379,13 +505,13 @@ export const actionResolveFraudSignal = defineCreateObjectAction({
   objectType: objFraudSignal,
   apiName: "resolve-fraud-signal",
   displayName: "Resolve Fraud Signal",
-  description: "Mark a fraud signal as resolved after investigation or automated re-verification.",
+  description: "Mark a fraud signal as resolved after investigation, recording the resolution timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     signalType: reqStr(),
-    severity: reqInt(),
-    confidence: reqDbl(),
+    severityScore: reqDbl(),
+    isResolved: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -398,13 +524,13 @@ export const actionRegisterDeliveryNode = defineCreateObjectAction({
   objectType: objDeliveryNode,
   apiName: "register-delivery-node",
   displayName: "Register Delivery Node",
-  description: "Register a new delivery infrastructure node observed during crawl or fraud bridge analysis.",
+  description: "Register a new delivery infrastructure node (IP, DNS, WHOIS, or ASN) observed in the ad-tech supply chain.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    ipAddress: reqStr(),
-    asnNumber: reqInt(),
-    dnsRecord: reqStr(),
+    nodeType: reqStr(),
+    addressValue: reqStr(),
+    geoRegion: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -413,17 +539,17 @@ export const actionRegisterDeliveryNode = defineCreateObjectAction({
   },
 });
 
-export const actionPublishIntelReport = defineCreateObjectAction({
-  objectType: objFraudSignal,
-  apiName: "publish-intel-report",
-  displayName: "Publish Intel Report",
-  description: "Compile and publish an intelligence report summarizing active fraud signals and supply-chain gaps.",
+export const actionRegisterAdCreative = defineCreateObjectAction({
+  objectType: objAdCreative,
+  apiName: "register-ad-creative",
+  displayName: "Register Ad Creative",
+  description: "Register a new ad creative artifact and initiate supply-chain validation against authorized sellers.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    signalType: reqStr(),
-    severity: reqInt(),
-    confidence: reqDbl(),
+    creativeFormat: reqStr(),
+    creativeUrl: reqStr(),
+    isApproved: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -11,23 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerDeliveryNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    asnNumber: {
-      displayName: 'AsnNumber';
+    addressValue: {
+      displayName: 'AddressValue';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    dnsRecord: {
-      displayName: 'DnsRecord';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,10 +47,16 @@ export namespace registerDeliveryNode {
       nullable: false;
       type: 'string';
     };
+    firstSeenTimestamp: {
+      displayName: 'FirstSeenTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     geoRegion: {
       displayName: 'GeoRegion';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     governanceStatus: {
@@ -59,17 +65,23 @@ export namespace registerDeliveryNode {
       nullable: false;
       type: 'string';
     };
-    ipAddress: {
-      displayName: 'IpAddress';
+    nodeType: {
+      displayName: 'NodeType';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    observedAt: {
-      displayName: 'ObservedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +98,14 @@ export namespace registerDeliveryNode {
   };
 
   /**
-   * Register a new delivery infrastructure node observed during crawl or fraud bridge analysis.
+   * Register a new delivery infrastructure node (IP, DNS, WHOIS, or ASN) observed in the ad-tech supply chain.
    */
   export interface Params {
-    readonly asnNumber: ActionParam.PrimitiveType<'integer'>;
+    readonly addressValue: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly dnsRecord: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +113,17 @@ export namespace registerDeliveryNode {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly geoRegion?: ActionParam.PrimitiveType<'string'> | null;
+    readonly firstSeenTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly geoRegion: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly ipAddress: ActionParam.PrimitiveType<'string'>;
+    readonly nodeType: ActionParam.PrimitiveType<'string'>;
 
-    readonly observedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace registerDeliveryNode {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new delivery infrastructure node observed during crawl or fraud bridge analysis.
+     * Register a new delivery infrastructure node (IP, DNS, WHOIS, or ASN) observed in the ad-tech supply chain.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerDeliveryNode.Params,
@@ -132,29 +148,31 @@ export namespace registerDeliveryNode {
 }
 
 /**
- * Register a new delivery infrastructure node observed during crawl or fraud bridge analysis.
+ * Register a new delivery infrastructure node (IP, DNS, WHOIS, or ASN) observed in the ad-tech supply chain.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} asnNumber
+ * @param {ActionParam.PrimitiveType<"string">} addressValue
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} dnsRecord
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} [geoRegion]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [firstSeenTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} geoRegion
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} ipAddress
- * @param {ActionParam.PrimitiveType<"timestamp">} [observedAt]
+ * @param {ActionParam.PrimitiveType<"string">} nodeType
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerDeliveryNode extends ActionDefinition<registerDeliveryNode.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerDeliveryNode';
-    description: 'Register a new delivery infrastructure node observed during crawl or fraud bridge analysis.';
+    description: 'Register a new delivery infrastructure node (IP, DNS, WHOIS, or ASN) observed in the ad-tech supply chain.';
     displayName: 'Register Delivery Node';
     modifiedEntities: {
       DeliveryNode: {
