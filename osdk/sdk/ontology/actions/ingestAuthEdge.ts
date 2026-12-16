@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestAuthEdge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    authType: {
-      displayName: 'AuthType';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -22,6 +22,12 @@ export namespace ingestAuthEdge {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    edgeStrength: {
+      displayName: 'EdgeStrength';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,20 +53,38 @@ export namespace ingestAuthEdge {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    lastVerifiedAt: {
-      displayName: 'LastVerifiedAt';
+    ingestionTimestamp: {
+      displayName: 'IngestionTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    publisherDomain: {
-      displayName: 'PublisherDomain';
+    isVerified: {
+      displayName: 'IsVerified';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceDomain: {
+      displayName: 'SourceDomain';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    targetDomain: {
+      displayName: 'TargetDomain';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,12 +104,14 @@ export namespace ingestAuthEdge {
   };
 
   /**
-   * Register a new publisher domain auth edge from a crawled ads.txt or sellers.json file.
+   * Record a new authentication edge between a publisher domain and an exchange domain, computing edge strength from handshake completeness.
    */
   export interface Params {
-    readonly authType: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly edgeStrength: ActionParam.PrimitiveType<'double'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -95,11 +121,17 @@ export namespace ingestAuthEdge {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly ingestionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly lastVerifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly publisherDomain: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceDomain: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetDomain: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace ingestAuthEdge {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new publisher domain auth edge from a crawled ads.txt or sellers.json file.
+     * Record a new authentication edge between a publisher domain and an exchange domain, computing edge strength from handshake completeness.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestAuthEdge.Params,
@@ -124,29 +156,33 @@ export namespace ingestAuthEdge {
 }
 
 /**
- * Register a new publisher domain auth edge from a crawled ads.txt or sellers.json file.
+ * Record a new authentication edge between a publisher domain and an exchange domain, computing edge strength from handshake completeness.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} authType
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"double">} edgeStrength
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerifiedAt]
- * @param {ActionParam.PrimitiveType<"string">} publisherDomain
+ * @param {ActionParam.PrimitiveType<"timestamp">} [ingestionTimestamp]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceDomain
+ * @param {ActionParam.PrimitiveType<"string">} targetDomain
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface ingestAuthEdge extends ActionDefinition<ingestAuthEdge.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestAuthEdge';
-    description: 'Register a new publisher domain auth edge from a crawled ads.txt or sellers.json file.';
-    displayName: 'Ingest Auth Edge';
+    description: 'Record a new authentication edge between a publisher domain and an exchange domain, computing edge strength from handshake completeness.';
+    displayName: 'Ingest Authentication Edge';
     modifiedEntities: {
       AuthEdge: {
         created: true;

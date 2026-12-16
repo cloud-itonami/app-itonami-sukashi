@@ -17,30 +17,32 @@ import type {
 
 export namespace AdCreative {
   export type PropertyKeys =
-    | 'campaignId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'creativeName'
+    | 'creativeFormat'
+    | 'creativeUrl'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'format'
     | 'governanceStatus'
-    | 'ingestedAt'
+    | 'isApproved'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly deliveryNodes: DeliveryNode.ObjectSet;
-    readonly servingNode: $SingleLinkAccessor<DeliveryNode>;
+    readonly servingNodes: DeliveryNode.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CampaignId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly campaignId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +52,15 @@ export namespace AdCreative {
     /**
      *   property status: active
      *
-     *   display name: 'CreativeName'
+     *   display name: 'CreativeFormat'
      */
-    readonly creativeName: $PropType['string'] | undefined;
+    readonly creativeFormat: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreativeUrl'
+     */
+    readonly creativeUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +82,33 @@ export namespace AdCreative {
     /**
      *   property status: active
      *
-     *   display name: 'Format'
-     */
-    readonly format: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IngestedAt'
+     *   display name: 'IsApproved'
      */
-    readonly ingestedAt: $PropType['timestamp'] | undefined;
+    readonly isApproved: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationTimestamp'
+     */
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -131,7 +151,7 @@ export interface AdCreative extends $ObjectTypeDefinition {
     strictProps: AdCreative.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AdCreative';
-    description: 'A creative asset bound to a campaign, representing the ad unit served to end users.';
+    description: 'A registered ad creative artifact tracked through the supply chain, used to map creative-to-seller-to-publisher relationships and detect creative-level fraud.';
     displayName: 'Ad Creative';
     icon: {
       type: 'blueprint';
@@ -140,14 +160,13 @@ export interface AdCreative extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deliveryNodes: $ObjectMetadata.Link<DeliveryNode, true>;
-      servingNode: $ObjectMetadata.Link<DeliveryNode, false>;
+      servingNodes: $ObjectMetadata.Link<DeliveryNode, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -156,9 +175,9 @@ export interface AdCreative extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CampaignId'
+       *   display name: 'CanonicalTargetId'
        */
-      campaignId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -168,9 +187,15 @@ export interface AdCreative extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreativeName'
+       *   display name: 'CreativeFormat'
        */
-      creativeName: $PropertyDef<'string', 'nullable', 'single'>;
+      creativeFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreativeUrl'
+       */
+      creativeUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,21 +217,33 @@ export interface AdCreative extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Format'
-       */
-      format: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IngestedAt'
+       *   display name: 'IsApproved'
        */
-      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationTimestamp'
+       */
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

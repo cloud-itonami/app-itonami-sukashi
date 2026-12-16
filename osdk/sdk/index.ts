@@ -1,8 +1,9 @@
 export {
   flagFraudSignal,
   ingestAuthEdge,
-  publishIntelReport,
+  registerAdCreative,
   registerDeliveryNode,
+  registerSellerAccount,
   resolveFraudSignal,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
@@ -16,6 +17,8 @@ export {
   AuthorizedSeller,
   DeliveryNode,
   FraudSignal,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   SellerAccount,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

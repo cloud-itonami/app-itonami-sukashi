@@ -2,7 +2,7 @@
   "actionTypes": {
     "flag-fraud-signal": {
       "apiName": "flag-fraud-signal",
-      "description": "Record a detected supply-chain inconsistency as a fraud signal with severity and confidence.",
+      "description": "Create a new fraud signal when a supply-chain anomaly is detected, such as duplicate seller IDs or unconfirmed sellers.",
       "displayName": "Flag Fraud Signal",
       "operations": [
         {
@@ -11,13 +11,13 @@
         }
       ],
       "parameters": {
-        "confidence": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "Confidence",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -29,12 +29,12 @@
           "required": true,
           "typeClasses": []
         },
-        "detectedAt": {
+        "detectionTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "DetectedAt",
+          "displayName": "DetectionTimestamp",
           "required": false,
           "typeClasses": []
         },
@@ -124,15 +124,42 @@
           },
           "description": "",
           "displayName": "IsResolved",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "severity": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "Severity",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resolutionTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ResolutionTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "severityScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "SeverityScore",
           "required": true,
           "typeClasses": []
         },
@@ -169,8 +196,8 @@
     },
     "ingest-auth-edge": {
       "apiName": "ingest-auth-edge",
-      "description": "Register a new publisher domain auth edge from a crawled ads.txt or sellers.json file.",
-      "displayName": "Ingest Auth Edge",
+      "description": "Record a new authentication edge between a publisher domain and an exchange domain, computing edge strength from handshake completeness.",
+      "displayName": "Ingest Authentication Edge",
       "operations": [
         {
           "objectTypeApiName": "AuthEdge",
@@ -178,13 +205,13 @@
         }
       ],
       "parameters": {
-        "authType": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AuthType",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -193,6 +220,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "edgeStrength": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "EdgeStrength",
           "required": true,
           "typeClasses": []
         },
@@ -276,30 +312,57 @@
             }
           }
         },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": true,
-          "typeClasses": []
-        },
-        "lastVerifiedAt": {
+        "ingestionTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastVerifiedAt",
+          "displayName": "IngestionTimestamp",
           "required": false,
           "typeClasses": []
         },
-        "publisherDomain": {
+        "isVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsVerified",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PublisherDomain",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceDomain": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceDomain",
+          "required": true,
+          "typeClasses": []
+        },
+        "targetDomain": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetDomain",
           "required": true,
           "typeClasses": []
         },
@@ -325,24 +388,24 @@
       "rid": "ri.action.ingest-auth-edge",
       "status": "ACTIVE"
     },
-    "publish-intel-report": {
-      "apiName": "publish-intel-report",
-      "description": "Compile and publish an intelligence report summarizing active fraud signals and supply-chain gaps.",
-      "displayName": "Publish Intel Report",
+    "register-ad-creative": {
+      "apiName": "register-ad-creative",
+      "description": "Register a new ad creative artifact and initiate supply-chain validation against authorized sellers.",
+      "displayName": "Register Ad Creative",
       "operations": [
         {
-          "objectTypeApiName": "FraudSignal",
+          "objectTypeApiName": "AdCreative",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "confidence": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "Confidence",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -354,13 +417,22 @@
           "required": true,
           "typeClasses": []
         },
-        "detectedAt": {
+        "creativeFormat": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "DetectedAt",
-          "required": false,
+          "displayName": "CreativeFormat",
+          "required": true,
+          "typeClasses": []
+        },
+        "creativeUrl": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CreativeUrl",
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -443,31 +515,40 @@
             }
           }
         },
-        "isResolved": {
+        "isApproved": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsResolved",
-          "required": false,
-          "typeClasses": []
-        },
-        "severity": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "Severity",
+          "displayName": "IsApproved",
           "required": true,
           "typeClasses": []
         },
-        "signalType": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SignalType",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegistrationTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -489,12 +570,12 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.publish-intel-report",
+      "rid": "ri.action.register-ad-creative",
       "status": "ACTIVE"
     },
     "register-delivery-node": {
       "apiName": "register-delivery-node",
-      "description": "Register a new delivery infrastructure node observed during crawl or fraud bridge analysis.",
+      "description": "Register a new delivery infrastructure node (IP, DNS, WHOIS, or ASN) observed in the ad-tech supply chain.",
       "displayName": "Register Delivery Node",
       "operations": [
         {
@@ -503,13 +584,22 @@
         }
       ],
       "parameters": {
-        "asnNumber": {
+        "addressValue": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AsnNumber",
+          "displayName": "AddressValue",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -518,15 +608,6 @@
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "dnsRecord": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DnsRecord",
           "required": true,
           "typeClasses": []
         },
@@ -575,13 +656,22 @@
             }
           }
         },
+        "firstSeenTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "FirstSeenTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
         "geoRegion": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "GeoRegion",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -619,21 +709,30 @@
             }
           }
         },
-        "ipAddress": {
+        "nodeType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "IpAddress",
+          "displayName": "NodeType",
           "required": true,
           "typeClasses": []
         },
-        "observedAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ObservedAt",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -659,24 +758,24 @@
       "rid": "ri.action.register-delivery-node",
       "status": "ACTIVE"
     },
-    "resolve-fraud-signal": {
-      "apiName": "resolve-fraud-signal",
-      "description": "Mark a fraud signal as resolved after investigation or automated re-verification.",
-      "displayName": "Resolve Fraud Signal",
+    "register-seller-account": {
+      "apiName": "register-seller-account",
+      "description": "Ingest a new seller account from a sellers.json file, validating the exchange domain and computing the validation digest.",
+      "displayName": "Register Seller Account",
       "operations": [
         {
-          "objectTypeApiName": "FraudSignal",
+          "objectTypeApiName": "SellerAccount",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "confidence": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "Confidence",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -688,12 +787,197 @@
           "required": true,
           "typeClasses": []
         },
-        "detectedAt": {
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "exchangeDomain": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExchangeDomain",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isConfidential": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsConfidential",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "DetectedAt",
+          "displayName": "RegistrationTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sellerName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SellerName",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.register-seller-account",
+      "status": "ACTIVE"
+    },
+    "resolve-fraud-signal": {
+      "apiName": "resolve-fraud-signal",
+      "description": "Mark a fraud signal as resolved after investigation, recording the resolution timestamp.",
+      "displayName": "Resolve Fraud Signal",
+      "operations": [
+        {
+          "objectTypeApiName": "FraudSignal",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "detectionTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DetectionTimestamp",
           "required": false,
           "typeClasses": []
         },
@@ -783,15 +1067,42 @@
           },
           "description": "",
           "displayName": "IsResolved",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "severity": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "Severity",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resolutionTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ResolutionTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "severityScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "SeverityScore",
           "required": true,
           "typeClasses": []
         },
@@ -829,117 +1140,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-sukashi under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AdCreative": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -948,19 +1251,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "servingNode",
-          "cardinality": "ONE",
-          "displayName": "servingNode",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DeliveryNode.serves-creative.AdCreative",
-          "objectTypeApiName": "DeliveryNode",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "deliveryNodes",
+          "apiName": "servingNodes",
           "cardinality": "MANY",
-          "displayName": "deliveryNodes",
-          "linkTypeRid": "ri.AdCreative.routes-through-node.DeliveryNode",
+          "displayName": "servingNodes",
+          "linkTypeRid": "ri.AdCreative.ad-creative-served-by.DeliveryNode",
           "objectTypeApiName": "DeliveryNode",
           "status": "ACTIVE"
         }
@@ -969,7 +1263,7 @@
         "aliases": [],
         "apiName": "AdCreative",
         "datasources": [],
-        "description": "A creative asset bound to a campaign, representing the ad unit served to end users.",
+        "description": "A registered ad creative artifact tracked through the supply chain, used to map creative-to-seller-to-publisher relationships and detect creative-level fraud.",
         "displayName": "Ad Creative",
         "icon": {
           "color": "#2D72D2",
@@ -979,12 +1273,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "campaignId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CampaignId",
-            "rid": "ri.AdCreative.campaignId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AdCreative.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1003,12 +1297,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "creativeName": {
+          "creativeFormat": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CreativeName",
-            "rid": "ri.AdCreative.creativeName",
+            "displayName": "CreativeFormat",
+            "rid": "ri.AdCreative.creativeFormat",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "creativeUrl": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CreativeUrl",
+            "rid": "ri.AdCreative.creativeUrl",
             "status": {
               "type": "active"
             },
@@ -1051,18 +1357,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "format": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Format",
-            "rid": "ri.AdCreative.format",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1075,12 +1369,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ingestedAt": {
+          "isApproved": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsApproved",
+            "rid": "ri.AdCreative.isApproved",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AdCreative.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "IngestedAt",
-            "rid": "ri.AdCreative.ingestedAt",
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.AdCreative.registrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AdCreative.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1121,7 +1451,7 @@
     "AuthEdge": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1130,10 +1460,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "authorizedSellers",
+          "apiName": "connectedDeclarations",
           "cardinality": "MANY",
-          "displayName": "authorizedSellers",
-          "linkTypeRid": "ri.AuthEdge.declares-seller.AuthorizedSeller",
+          "displayName": "connectedDeclarations",
+          "linkTypeRid": "ri.AuthEdge.auth-edge-connects.AuthorizedSeller",
           "objectTypeApiName": "AuthorizedSeller",
           "status": "ACTIVE"
         }
@@ -1142,8 +1472,8 @@
         "aliases": [],
         "apiName": "AuthEdge",
         "datasources": [],
-        "description": "An authentication edge binding a publisher domain to its declared sellers, forming the trust boundary of the supply chain.",
-        "displayName": "Auth Edge",
+        "description": "An edge in the authentication graph connecting a publisher domain to an exchange domain, representing the trust boundary between supply and demand sides.",
+        "displayName": "Authentication Edge",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1152,12 +1482,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "authType": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AuthType",
-            "rid": "ri.AuthEdge.authType",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AuthEdge.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1170,6 +1500,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.AuthEdge.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "edgeStrength": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "EdgeStrength",
+            "rid": "ri.AuthEdge.edgeStrength",
             "status": {
               "type": "active"
             },
@@ -1224,36 +1566,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.AuthEdge.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastVerifiedAt": {
+          "ingestionTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastVerifiedAt",
-            "rid": "ri.AuthEdge.lastVerifiedAt",
+            "displayName": "IngestionTimestamp",
+            "rid": "ri.AuthEdge.ingestionTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "publisherDomain": {
+          "isVerified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsVerified",
+            "rid": "ri.AuthEdge.isVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PublisherDomain",
-            "rid": "ri.AuthEdge.publisherDomain",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AuthEdge.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AuthEdge.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceDomain": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceDomain",
+            "rid": "ri.AuthEdge.sourceDomain",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetDomain": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetDomain",
+            "rid": "ri.AuthEdge.targetDomain",
             "status": {
               "type": "active"
             },
@@ -1294,7 +1672,7 @@
     "AuthorizedSeller": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1303,20 +1681,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "declaringEdge",
+          "apiName": "authorizingSeller",
           "cardinality": "ONE",
-          "displayName": "declaringEdge",
+          "displayName": "authorizingSeller",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AuthEdge.declares-seller.AuthorizedSeller",
-          "objectTypeApiName": "AuthEdge",
+          "linkTypeRid": "ri.SellerAccount.seller-account-authorizes.AuthorizedSeller",
+          "objectTypeApiName": "SellerAccount",
           "status": "ACTIVE"
         },
         {
-          "apiName": "confirmedSellerAccounts",
+          "apiName": "deliveryNodes",
           "cardinality": "MANY",
-          "displayName": "confirmedSellerAccounts",
-          "linkTypeRid": "ri.AuthorizedSeller.validates-seller.SellerAccount",
-          "objectTypeApiName": "SellerAccount",
+          "displayName": "deliveryNodes",
+          "linkTypeRid": "ri.AuthorizedSeller.authorized-seller-routes-through.DeliveryNode",
+          "objectTypeApiName": "DeliveryNode",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "originatingEdge",
+          "cardinality": "ONE",
+          "displayName": "originatingEdge",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.AuthEdge.auth-edge-connects.AuthorizedSeller",
+          "objectTypeApiName": "AuthEdge",
           "status": "ACTIVE"
         }
       ],
@@ -1324,8 +1711,8 @@
         "aliases": [],
         "apiName": "AuthorizedSeller",
         "datasources": [],
-        "description": "A seller entry from ads.txt or app-ads.txt declaring which sellers may sell a publisher's inventory.",
-        "displayName": "Authorized Seller",
+        "description": "A publisher's declaration in ads.txt or app-ads.txt authorizing a specific seller to sell its inventory, forming one side of the two-sided handshake.",
+        "displayName": "Authorized Seller Declaration",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1334,12 +1721,60 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "authorizationType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AuthorizationType",
+            "rid": "ri.AuthorizedSeller.authorizationType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "authorizedSellerId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AuthorizedSellerId",
+            "rid": "ri.AuthorizedSeller.authorizedSellerId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AuthorizedSeller.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.AuthorizedSeller.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "declarationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DeclarationTimestamp",
+            "rid": "ri.AuthorizedSeller.declarationTimestamp",
             "status": {
               "type": "active"
             },
@@ -1394,60 +1829,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ingestedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "IngestedAt",
-            "rid": "ri.AuthorizedSeller.ingestedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isAuthorized": {
+          "isTrusted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsAuthorized",
-            "rid": "ri.AuthorizedSeller.isAuthorized",
+            "displayName": "IsTrusted",
+            "rid": "ri.AuthorizedSeller.isTrusted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sellerAccountId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SellerAccountId",
-            "rid": "ri.AuthorizedSeller.sellerAccountId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AuthorizedSeller.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sellerDomain": {
+          "publisherDomain": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SellerDomain",
-            "rid": "ri.AuthorizedSeller.sellerDomain",
+            "displayName": "PublisherDomain",
+            "rid": "ri.AuthorizedSeller.publisherDomain",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sellerType": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SellerType",
-            "rid": "ri.AuthorizedSeller.sellerType",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AuthorizedSeller.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1488,7 +1911,7 @@
     "DeliveryNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1497,19 +1920,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "servedCreatives",
-          "cardinality": "MANY",
-          "displayName": "servedCreatives",
-          "linkTypeRid": "ri.DeliveryNode.serves-creative.AdCreative",
-          "objectTypeApiName": "AdCreative",
+          "apiName": "routingSeller",
+          "cardinality": "ONE",
+          "displayName": "routingSeller",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.AuthorizedSeller.authorized-seller-routes-through.DeliveryNode",
+          "objectTypeApiName": "AuthorizedSeller",
           "status": "ACTIVE"
         },
         {
-          "apiName": "routedCreative",
+          "apiName": "servedCreative",
           "cardinality": "ONE",
-          "displayName": "routedCreative",
+          "displayName": "servedCreative",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AdCreative.routes-through-node.DeliveryNode",
+          "linkTypeRid": "ri.AdCreative.ad-creative-served-by.DeliveryNode",
           "objectTypeApiName": "AdCreative",
           "status": "ACTIVE"
         }
@@ -1518,8 +1942,8 @@
         "aliases": [],
         "apiName": "DeliveryNode",
         "datasources": [],
-        "description": "A delivery infrastructure node (IP, DNS, WHOIS, ASN) observed in the ad-tech serving path.",
-        "displayName": "Delivery Node",
+        "description": "A network delivery node (IP, DNS, WHOIS, or ASN) observed in the ad-tech supply chain, used to trace ad serving paths and detect infrastructure anomalies.",
+        "displayName": "Delivery Infrastructure Node",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1528,12 +1952,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "asnNumber": {
+          "addressValue": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "AsnNumber",
-            "rid": "ri.DeliveryNode.asnNumber",
+            "displayName": "AddressValue",
+            "rid": "ri.DeliveryNode.addressValue",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DeliveryNode.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1546,18 +1982,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.DeliveryNode.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "dnsRecord": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DnsRecord",
-            "rid": "ri.DeliveryNode.dnsRecord",
             "status": {
               "type": "active"
             },
@@ -1600,6 +2024,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "firstSeenTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "FirstSeenTimestamp",
+            "rid": "ri.DeliveryNode.firstSeenTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "geoRegion": {
             "dataType": {
               "type": "string"
@@ -1624,24 +2060,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ipAddress": {
+          "nodeType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "IpAddress",
-            "rid": "ri.DeliveryNode.ipAddress",
+            "displayName": "NodeType",
+            "rid": "ri.DeliveryNode.nodeType",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "observedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ObservedAt",
-            "rid": "ri.DeliveryNode.observedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DeliveryNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DeliveryNode.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1682,7 +2130,7 @@
     "FraudSignal": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1691,11 +2139,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "flaggedAccount",
-          "cardinality": "ONE",
-          "displayName": "flaggedAccount",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SellerAccount.flags-fraud-signal.FraudSignal",
+          "apiName": "targetedSellers",
+          "cardinality": "MANY",
+          "displayName": "targetedSellers",
+          "linkTypeRid": "ri.FraudSignal.fraud-signal-targets.SellerAccount",
           "objectTypeApiName": "SellerAccount",
           "status": "ACTIVE"
         }
@@ -1704,7 +2151,7 @@
         "aliases": [],
         "apiName": "FraudSignal",
         "datasources": [],
-        "description": "A detected fraud or spoofing signal arising from supply-chain inconsistencies or delivery anomalies.",
+        "description": "A detected anomaly or fraud indicator in the ad-tech supply chain, such as a seller claimed by two domains, missing sellers.json confirmation, or spoofed inventory patterns.",
         "displayName": "Fraud Signal",
         "icon": {
           "color": "#2D72D2",
@@ -1714,12 +2161,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "confidence": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "Confidence",
-            "rid": "ri.FraudSignal.confidence",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FraudSignal.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1738,12 +2185,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "detectedAt": {
+          "detectionTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "DetectedAt",
-            "rid": "ri.FraudSignal.detectedAt",
+            "displayName": "DetectionTimestamp",
+            "rid": "ri.FraudSignal.detectionTimestamp",
             "status": {
               "type": "active"
             },
@@ -1810,12 +2257,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "severity": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "Severity",
-            "rid": "ri.FraudSignal.severity",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FraudSignal.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FraudSignal.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resolutionTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ResolutionTimestamp",
+            "rid": "ri.FraudSignal.resolutionTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "severityScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "SeverityScore",
+            "rid": "ri.FraudSignal.severityScore",
             "status": {
               "type": "active"
             },
@@ -1868,7 +2351,7 @@
     "SellerAccount": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1877,20 +2360,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "validatingEntry",
-          "cardinality": "ONE",
-          "displayName": "validatingEntry",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AuthorizedSeller.validates-seller.SellerAccount",
+          "apiName": "authorizedDeclarations",
+          "cardinality": "MANY",
+          "displayName": "authorizedDeclarations",
+          "linkTypeRid": "ri.SellerAccount.seller-account-authorizes.AuthorizedSeller",
           "objectTypeApiName": "AuthorizedSeller",
           "status": "ACTIVE"
         },
         {
-          "apiName": "fraudSignals",
-          "cardinality": "MANY",
-          "displayName": "fraudSignals",
-          "linkTypeRid": "ri.SellerAccount.flags-fraud-signal.FraudSignal",
+          "apiName": "originatingSignal",
+          "cardinality": "ONE",
+          "displayName": "originatingSignal",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.FraudSignal.fraud-signal-targets.SellerAccount",
           "objectTypeApiName": "FraudSignal",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.sukashi-ad-supply-chain-to-repository-anchor.SellerAccount",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.sukashi-ad-supply-chain-to-canonical-parent.SellerAccount",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1898,7 +2399,7 @@
         "aliases": [],
         "apiName": "SellerAccount",
         "datasources": [],
-        "description": "A seller account declared in sellers.json by an exchange, used to validate authorized inventory paths.",
+        "description": "A registered seller account declared in sellers.json by an ad exchange, representing an entity authorized to sell ad inventory on behalf of publishers.",
         "displayName": "Seller Account",
         "icon": {
           "color": "#2D72D2",
@@ -1908,6 +2409,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SellerAccount.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1980,48 +2493,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isConfident": {
+          "isConfidential": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsConfident",
-            "rid": "ri.SellerAccount.isConfident",
+            "displayName": "IsConfidential",
+            "rid": "ri.SellerAccount.isConfidential",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDirect": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsDirect",
-            "rid": "ri.SellerAccount.isDirect",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "registeredAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "RegisteredAt",
-            "rid": "ri.SellerAccount.registeredAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sellerId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SellerId",
-            "rid": "ri.SellerAccount.sellerId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SellerAccount.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.SellerAccount.registrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SellerAccount.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sellerName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SellerName",
+            "rid": "ri.SellerAccount.sellerName",
             "status": {
               "type": "active"
             },
@@ -2058,54 +2583,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "sukashiAdSupplyChainGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "sukashiAdSupplyChainGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.sukashi-ad-supply-chain-to-repository-anchor.SellerAccount",
+          "objectTypeApiName": "SellerAccount",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "sukashiAdSupplyChainDomainItems",
+          "cardinality": "MANY",
+          "displayName": "sukashiAdSupplyChainDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.sukashi-ad-supply-chain-to-canonical-parent.SellerAccount",
+          "objectTypeApiName": "SellerAccount",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiSukashi",
-    "description": "A Kotoba-native observatory over the programmatic advertising supply chain that ingests ads.txt, sellers.json, and fraud signals to surface unauthorized inventory and spoofed delivery infrastructure.",
-    "displayName": "Sukashi Ad-Tech Supply-Chain Observatory",
+    "description": "A Kotoba-native observatory over the programmatic advertising supply chain, tracking authorized sellers, delivery infrastructure, fraud signals, and ad creatives to detect unauthorized inventory and s",
+    "displayName": "Sukashi Ad-Tech Supply Chain Observatory",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-sukashi-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

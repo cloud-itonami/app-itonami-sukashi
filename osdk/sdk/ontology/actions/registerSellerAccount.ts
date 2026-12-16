@@ -8,25 +8,19 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace publishIntelReport {
+export namespace registerSellerAccount {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    confidence: {
-      displayName: 'Confidence';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
-    };
-    detectedAt: {
-      displayName: 'DetectedAt';
-      multiplicity: false;
-      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -37,6 +31,12 @@ export namespace publishIntelReport {
     };
     entityId: {
       displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    exchangeDomain: {
+      displayName: 'ExchangeDomain';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,20 +53,32 @@ export namespace publishIntelReport {
       nullable: false;
       type: 'string';
     };
-    isResolved: {
-      displayName: 'IsResolved';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    severity: {
-      displayName: 'Severity';
+    isConfidential: {
+      displayName: 'IsConfidential';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'boolean';
     };
-    signalType: {
-      displayName: 'SignalType';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registrationTimestamp: {
+      displayName: 'RegistrationTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sellerName: {
+      displayName: 'SellerName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,28 +98,32 @@ export namespace publishIntelReport {
   };
 
   /**
-   * Compile and publish an intelligence report summarizing active fraud signals and supply-chain gaps.
+   * Ingest a new seller account from a sellers.json file, validating the exchange domain and computing the validation digest.
    */
   export interface Params {
-    readonly confidence: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly detectedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly exchangeDomain: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isResolved?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isConfidential: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly severity: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly signalType: ActionParam.PrimitiveType<'string'>;
+    readonly registrationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sellerName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +133,70 @@ export namespace publishIntelReport {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Compile and publish an intelligence report summarizing active fraud signals and supply-chain gaps.
+     * Ingest a new seller account from a sellers.json file, validating the exchange domain and computing the validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: publishIntelReport.Params,
+      args: registerSellerAccount.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<publishIntelReport.Params>,
+      args: ReadonlyArray<registerSellerAccount.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Compile and publish an intelligence report summarizing active fraud signals and supply-chain gaps.
+ * Ingest a new seller account from a sellers.json file, validating the exchange domain and computing the validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} confidence
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [detectedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} exchangeDomain
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isResolved]
- * @param {ActionParam.PrimitiveType<"integer">} severity
- * @param {ActionParam.PrimitiveType<"string">} signalType
+ * @param {ActionParam.PrimitiveType<"boolean">} isConfidential
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registrationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sellerName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface publishIntelReport extends ActionDefinition<publishIntelReport.Signatures> {
+export interface registerSellerAccount extends ActionDefinition<registerSellerAccount.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'publishIntelReport';
-    description: 'Compile and publish an intelligence report summarizing active fraud signals and supply-chain gaps.';
-    displayName: 'Publish Intel Report';
+    apiName: 'registerSellerAccount';
+    description: 'Ingest a new seller account from a sellers.json file, validating the exchange domain and computing the validation digest.';
+    displayName: 'Register Seller Account';
     modifiedEntities: {
-      FraudSignal: {
+      SellerAccount: {
         created: true;
         modified: false;
       };
     };
-    parameters: publishIntelReport.ParamsDefinition;
-    rid: 'ri.action.publish-intel-report';
+    parameters: registerSellerAccount.ParamsDefinition;
+    rid: 'ri.action.register-seller-account';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'publish-intel-report';
+    unsanitizedApiName: 'register-seller-account';
 
-    signatures: publishIntelReport.Signatures;
+    signatures: registerSellerAccount.Signatures;
   };
-  apiName: 'publishIntelReport';
+  apiName: 'registerSellerAccount';
   type: 'action';
-  unsanitizedApiName: 'publish-intel-report';
+  unsanitizedApiName: 'register-seller-account';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const publishIntelReport: publishIntelReport = {
-  apiName: 'publishIntelReport',
+export const registerSellerAccount: registerSellerAccount = {
+  apiName: 'registerSellerAccount',
   type: 'action',
-  unsanitizedApiName: 'publish-intel-report',
+  unsanitizedApiName: 'register-seller-account',
   osdkMetadata: $osdkMetadata,
 };
